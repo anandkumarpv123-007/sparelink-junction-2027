@@ -1,0 +1,6 @@
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('../core.js');
+test('prioritizes exact confirmed matches, flags different bearing seals',()=>{let s=C.seed(),m=C.matches(s);assert.equal(m.length,4);assert.equal(m[0].id,'i1');assert.equal(m[1].id,'i2');assert.equal(m[2].status,'pending');assert.equal(m[3].exact,false)});
+test('reservation requires confirmed stock and buyer approval',()=>{let s=C.seed();assert.throws(()=>C.reserve(s,'i3',true));assert.throws(()=>C.reserve(s,'i1',false));assert.throws(()=>C.reserve(s,'i4',true));assert.equal(s.stock[0].qty,4)});
+test('reservation decrements quantity and closes request',()=>{let s=C.seed(),r=C.reserve(s,'i1',true);assert.equal(r.total,680);assert.equal(s.stock[0].qty,3);assert.equal(s.request,null);assert.equal(s.reservations.length,1);assert.deepEqual(C.matches(s),[])});
+test('quantity filter and normalized part codes',()=>{let s=C.seed();s.request.qty=5;assert.equal(C.matches(s).some(i=>i.id==='i1'),false);assert.equal(C.norm('6205 2rs'),'62052RS')});
+test('CSV handles quoted commas, escaped quotes and newlines',()=>{assert.deepEqual(C.parseCSV('a,b\r\n"x,y","a""b"\n"c\nd",z'),[['a','b'],['x,y','a"b'],['c\nd','z']]);assert.throws(()=>C.parseCSV('"bad'))});
